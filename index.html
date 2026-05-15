@@ -89,11 +89,20 @@
 
     <div class="form">
       <input type="text" id="name" placeholder="Nome prodotto" />
+      <select id="category">
+        <option value="Latticini">🥛 Latticini</option>
+        <option value="Surgelati">❄️ Surgelati</option>
+        <option value="Gastronomia">🍕 Gastronomia</option>
+        <option value="Macelleria">🥩 Macelleria</option>
+        <option value="Ortofrutta">🥬 Ortofrutta</option>
+      </select>
       <input type="date" id="date" />
       <button onclick="addProduct()">Aggiungi Prodotto</button>
     </div>
 
     <div id="list"></div>
+
+    <div id="categories"></div>
   </div>
 
   <script>
@@ -122,35 +131,55 @@
     }
 
     function renderProducts() {
-      const list = document.getElementById('list');
-      list.innerHTML = '';
+      const categoriesDiv = document.getElementById('categories');
+      categoriesDiv.innerHTML = '';
 
-      products.sort((a,b) => new Date(a.date) - new Date(b.date));
+      const categories = [
+        'Latticini',
+        'Surgelati',
+        'Gastronomia',
+        'Macelleria',
+        'Ortofrutta'
+      ];
 
-      products.forEach((product, index) => {
-        const days = getDaysLeft(product.date);
-        const color = getColor(days);
-
-        let text = '';
-
-        if(days > 1) text = `${days} giorni rimanenti`;
-        else if(days === 1) text = `Scade domani`;
-        else if(days === 0) text = `Scade oggi`;
-        else text = `Scaduto da ${Math.abs(days)} giorni`;
-
-        list.innerHTML += `
-          <div class="card ${color}">
-            <div class="title">${product.name}</div>
-            <div class="days">${text}</div>
-            <div>Scadenza: ${product.date}</div>
-            <button class="delete" onclick="deleteProduct(${index})">Elimina</button>
-          </div>
+      categories.forEach(category => {
+        const section = document.createElement('div');
+        section.innerHTML = `
+          <h2 style="margin-top:30px;color:#222;">${category}</h2>
         `;
+
+        const filtered = products
+          .filter(p => p.category === category)
+          .sort((a,b) => new Date(a.date) - new Date(b.date));
+
+        filtered.forEach((product, index) => {
+          const days = getDaysLeft(product.date);
+          const color = getColor(days);
+
+          let text = '';
+
+          if(days > 1) text = `${days} giorni rimanenti`;
+          else if(days === 1) text = `Scade domani`;
+          else if(days === 0) text = `Scade oggi`;
+          else text = `Scaduto da ${Math.abs(days)} giorni`;
+
+          section.innerHTML += `
+            <div class="card ${color}">
+              <div class="title">${product.name}</div>
+              <div class="days">${text}</div>
+              <div>Scadenza: ${product.date}</div>
+              <button class="delete" onclick="deleteProduct(${products.indexOf(product)})">Elimina</button>
+            </div>
+          `;
+        });
+
+        categoriesDiv.appendChild(section);
       });
     }
 
     function addProduct() {
       const name = document.getElementById('name').value;
+      const category = document.getElementById('category').value;
       const date = document.getElementById('date').value;
 
       if(!name || !date) {
@@ -158,7 +187,7 @@
         return;
       }
 
-      products.push({ name, date });
+      products.push({ name, category, date });
       saveProducts();
       renderProducts();
 
@@ -176,3 +205,4 @@
   </script>
 </body>
 </html>
+
