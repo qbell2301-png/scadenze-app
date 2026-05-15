@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scadenze Prodotti</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #222;
+      margin-bottom: 25px;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+    }
+
+    .card {
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 15px;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .green { background: #22c55e; }
+    .yellow { background: #eab308; color: #222; }
+    .orange { background: #f97316; }
+    .red { background: #ef4444; }
+
+    .title {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .days {
+      font-size: 18px;
+    }
+
+    .form {
+      background: white;
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .delete {
+      margin-top: 12px;
+      background: rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📅 Scadenze Prodotti</h1>
+
+    <div class="form">
+      <input type="text" id="name" placeholder="Nome prodotto" />
+      <input type="date" id="date" />
+      <button onclick="addProduct()">Aggiungi Prodotto</button>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+  <script>
+    let products = JSON.parse(localStorage.getItem('products')) || [];
+
+    function saveProducts() {
+      localStorage.setItem('products', JSON.stringify(products));
+    }
+
+    function getDaysLeft(date) {
+      const today = new Date();
+      today.setHours(0,0,0,0);
+
+      const expiry = new Date(date);
+      expiry.setHours(0,0,0,0);
+
+      const diff = expiry - today;
+      return Math.floor(diff / (1000 * 60 * 60 * 24));
+    }
+
+    function getColor(days) {
+      if (days > 5) return 'green';
+      if (days >= 2) return 'yellow';
+      if (days >= 0) return 'orange';
+      return 'red';
+    }
+
+    function renderProducts() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+
+      products.sort((a,b) => new Date(a.date) - new Date(b.date));
+
+      products.forEach((product, index) => {
+        const days = getDaysLeft(product.date);
+        const color = getColor(days);
+
+        let text = '';
+
+        if(days > 1) text = `${days} giorni rimanenti`;
+        else if(days === 1) text = `Scade domani`;
+        else if(days === 0) text = `Scade oggi`;
+        else text = `Scaduto da ${Math.abs(days)} giorni`;
+
+        list.innerHTML += `
+          <div class="card ${color}">
+            <div class="title">${product.name}</div>
+            <div class="days">${text}</div>
+            <div>Scadenza: ${product.date}</div>
+            <button class="delete" onclick="deleteProduct(${index})">Elimina</button>
+          </div>
+        `;
+      });
+    }
+
+    function addProduct() {
+      const name = document.getElementById('name').value;
+      const date = document.getElementById('date').value;
+
+      if(!name || !date) {
+        alert('Inserisci nome e data');
+        return;
+      }
+
+      products.push({ name, date });
+      saveProducts();
+      renderProducts();
+
+      document.getElementById('name').value = '';
+      document.getElementById('date').value = '';
+    }
+
+    function deleteProduct(index) {
+      products.splice(index, 1);
+      saveProducts();
+      renderProducts();
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
